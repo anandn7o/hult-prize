@@ -8,7 +8,10 @@ async function getUpcomingEvents() {
     await connectDB()
     const events = await Event.find({ isUpcoming: true }).sort({ date: 1 }).limit(3).lean()
     return JSON.parse(JSON.stringify(events))
-  } catch { return [] }
+  } catch (error) { 
+    console.error('getUpcomingEvents failed:', error);
+    return []; 
+  }
 }
 
 export default async function HomePage() {

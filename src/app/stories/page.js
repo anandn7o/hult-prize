@@ -30,7 +30,8 @@ async function getData() {
       blogs: JSON.parse(JSON.stringify(blogs)), 
       magazines: JSON.parse(JSON.stringify(magazines)) || [] 
     }
-  } catch {
+  } catch (error) { 
+    console.error('getData stories failed:', error);
     return { blogs: [], magazines: [] }
   }
 }

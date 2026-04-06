@@ -25,7 +25,8 @@ export default function EventsPage() {
           const data = await res.json()
           setEvents(data.length ? data : PLACEHOLDER)
         }
-      } catch {
+      } catch (error) {
+        console.error('fetchEvents failed:', error);
         // Use placeholder
       } finally {
         setLoading(false)

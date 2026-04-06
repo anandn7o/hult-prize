@@ -62,7 +62,7 @@ const [newBlog, setNewBlog] = useState({ title: '', excerpt: '', content: '', au
       if (magRes.ok) setMagazines(await magRes.json())
       if (regRes.ok) setOnCampusRegs(await regRes.json())
 
-    } catch { showMsg('Failed to load — is MongoDB running?', true) }
+    } catch (error) { console.error('Admin loadData failed:', error); showMsg('Failed to load — is MongoDB running?', true) }
   }
 
   function showMsg(text, isError = false) {
@@ -221,33 +221,7 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
     setEditMagazine({ ...magazine })
   }
 
-  function handleCoverUpload(type) {
-    return (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          if (type === 'newMagazine') setNewMagazine(m => ({ ...m, coverPhoto: ev.target.result }));
-          else setEditMagazine(m => ({ ...m, coverPhoto: ev.target.result }));
-        }
-        reader.readAsDataURL(file);
-      }
-    }
-  }
 
-  function handlePdfUpload(type) {
-    return (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          if (type === 'newMagazine') setNewMagazine(m => ({ ...m, pdfFile: ev.target.result }));
-          else setEditMagazine(m => ({ ...m, pdfFile: ev.target.result }));
-        }
-        reader.readAsDataURL(file);
-      }
-    }
-  }
 
   async function addBlog(e) {
     e.preventDefault(); setSaving(true)
@@ -354,19 +328,10 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
               </Grid2>
               <Grid2>
                 <F label="Location"><input placeholder="Room / Venue" value={newEvent.location} onChange={e => setNewEvent(n => ({ ...n, location: e.target.value })) } /></F>
-                <F label="Cover Photo">
-                  <input type="file" accept="image/*" onChange={e => {
-                    const file = e.target.files[0];
-                    if (file) {
-                      const reader = new FileReader();
-                      reader.onload = ev => {
-                        setNewEvent(n => ({ ...n, coverPhoto: ev.target.result }));
-                      };
-                      reader.readAsDataURL(file);
-                    }
-                  }} />
+  <F label="Cover Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={newEvent.coverPhoto} onChange={e => setNewEvent(n => ({ ...n, coverPhoto: e.target.value })) } />
                   <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '0.3rem' }}>
-                    {newEvent.coverPhoto ? '✅ Photo selected (' + (newEvent.coverPhoto.length / 1000).toFixed(0) + 'KB)' : 'No photo selected'}
+                    Enter direct image URL (Unsplash recommended)
                   </div>
                 </F>
               </Grid2>
@@ -416,14 +381,9 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                   </Grid2>
                   <F label="Bio"><textarea rows={3} value={editTeamMember.bio} onChange={e => setEditTeamMember(n => ({ ...n, bio: e.target.value })) } /></F>
                   <Grid2>
-                    <F label="Photo"><input type="file" accept="image/*" onChange={e => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => setEditTeamMember(n => ({ ...n, image: ev.target.result }));
-    reader.readAsDataURL(file);
-  }
-}} /></F>
+                    <F label="Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={editTeamMember.image} onChange={e => setEditTeamMember(n => ({ ...n, image: e.target.value })) } />
+                </F>
                     <F label="Email"><input type="email" value={editTeamMember.email} onChange={e => setEditTeamMember(n => ({ ...n, email: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
@@ -455,14 +415,9 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                   </Grid2>
                   <F label="Bio"><textarea rows={3} placeholder="Short bio..." value={newMember.bio} onChange={e => setNewMember(n => ({ ...n, bio: e.target.value })) } /></F>
                   <Grid2>
-                    <F label="Photo"><input type="file" accept="image/*" onChange={e => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = ev => setNewMember(n => ({ ...n, image: ev.target.result }));
-        reader.readAsDataURL(file);
-      }
-}} /></F>
+  <F label="Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={newMember.image} onChange={e => setNewMember(n => ({ ...n, image: e.target.value })) } />
+                </F>
                     <F label="Email"><input type="email" placeholder="john@college.edu" value={newMember.email} onChange={e => setNewMember(n => ({ ...n, email: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
@@ -509,14 +464,9 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                   </Grid2>
                   <F label="Bio"><textarea rows={3} value={editCoreMember.bio} onChange={e => setEditCoreMember(n => ({ ...n, bio: e.target.value })) } /></F>
                   <Grid2>
-                    <F label="Team Photo"><input type="file" accept="image/*" onChange={e => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => setEditCoreMember(n => ({ ...n, image: ev.target.result }));
-    reader.readAsDataURL(file);
-  }
-}} /></F>
+                    <F label="Team Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={editCoreMember.image} onChange={e => setEditCoreMember(n => ({ ...n, image: e.target.value })) } />
+                </F>
                     <F label="Email"><input type="email" value={editCoreMember.email} onChange={e => setEditCoreMember(n => ({ ...n, email: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
@@ -538,14 +488,9 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                   </Grid2>
                   <F label="Bio"><textarea rows={3} placeholder="Short bio..." value={newCoreMember.bio} onChange={e => setNewCoreMember(n => ({ ...n, bio: e.target.value })) } /></F>
                   <Grid2>
-                    <F label="Team Photo"><input type="file" accept="image/*" onChange={e => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = ev => setNewCoreMember(n => ({ ...n, image: ev.target.result }));
-        reader.readAsDataURL(file);
-      }
-    }} /></F>
+                    <F label="Team Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={newCoreMember.image} onChange={e => setNewCoreMember(n => ({ ...n, image: e.target.value })) } />
+                </F>
                     <F label="Email"><input type="email" placeholder="president@college.edu" value={newCoreMember.email} onChange={e => setNewCoreMember(n => ({ ...n, email: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
@@ -621,8 +566,8 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                     <F label="Slug"><input required value={editMagazine.slug} onChange={e => setEditMagazine(m => ({ ...m, slug: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
-                    <F label="Cover Photo"><input type="file" accept="image/*" onChange={handleCoverUpload('editMagazine')} /></F>
-                    <F label="PDF File"><input type="file" accept=".pdf" onChange={handlePdfUpload('editMagazine')} /></F>
+                    <F label="Cover Photo URL"><input type="url" placeholder="https://images.unsplash.com/..." value={editMagazine.coverPhoto} onChange={e => setEditMagazine(m => ({ ...m, coverPhoto: e.target.value })) } /></F>
+                    <F label="PDF URL"><input type="url" placeholder="https://example.com/magazine.pdf" value={editMagazine.pdfFile} onChange={e => setEditMagazine(m => ({ ...m, pdfFile: e.target.value })) } /></F>
                   </Grid2>
                   <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
                     <button type="button" onClick={() => { setEditMagazineId(null); setEditMagazine({}); }} className="btn-outline" style={{ padding: '0.7rem 1.5rem' }}>Cancel</button>
@@ -639,8 +584,8 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                     <F label="Slug"><input required placeholder="issue-1-launchpad" onChange={e => setNewMagazine(m => ({ ...m, slug: e.target.value })) } /></F>
                   </Grid2>
                   <Grid2>
-                    <F label="Cover Photo"><input type="file" accept="image/*" onChange={handleCoverUpload('newMagazine')} /></F>
-                    <F label="PDF File"><input type="file" accept=".pdf" onChange={handlePdfUpload('newMagazine')} /></F>
+                    <F label="Cover Photo URL"><input type="url" placeholder="https://images.unsplash.com/..." value={newMagazine.coverPhoto} onChange={e => setNewMagazine(m => ({ ...m, coverPhoto: e.target.value })) } /></F>
+                    <F label="PDF URL"><input type="url" placeholder="https://example.com/magazine.pdf" value={newMagazine.pdfFile} onChange={e => setNewMagazine(m => ({ ...m, pdfFile: e.target.value })) } /></F>
                   </Grid2>
                   <button type="submit" className="btn-primary" disabled={saving} style={{ width: '100%' }}>Add Issue →</button>
                 </form>
@@ -680,22 +625,12 @@ setEditTeamMember({ name: '', role: '', bio: '', image: '', linkedin: '', twitte
                 <F label="Tags (comma-separated)"><input placeholder="Impact, Journey" value={newBlog.tags} onChange={e => setNewBlog(n => ({ ...n, tags: e.target.value })) } /></F>
               </Grid2>
               <Grid2>
-                <F label="Cover Photo"><input type="file" accept="image/*" onChange={e => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => setNewBlog(n => ({ ...n, coverPhoto: ev.target.result }));
-    reader.readAsDataURL(file);
-  }
-}} /></F>
-                <F label="PDF File (optional)"><input type="file" accept=".pdf" onChange={e => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => setNewBlog(n => ({ ...n, pdfFile: ev.target.result }));
-    reader.readAsDataURL(file);
-  }
-}} /></F>
+                <F label="Cover Photo URL">
+                  <input type="url" placeholder="https://images.unsplash.com/..." value={newBlog.coverPhoto} onChange={e => setNewBlog(n => ({ ...n, coverPhoto: e.target.value })) } />
+                </F>
+                <F label="PDF URL (optional)">
+                  <input type="url" placeholder="https://example.com/post.pdf" value={newBlog.pdfFile} onChange={e => setNewBlog(n => ({ ...n, pdfFile: e.target.value })) } />
+                </F>
               </Grid2>
               <CheckLabel label="Publish immediately" checked={newBlog.published} onChange={v => setNewBlog(n => ({ ...n, published: v })) } />
               <button type="submit" className="btn-primary" disabled={saving} style={{ width: '100%' }}>{saving ? 'Publishing...' : 'Publish Post →'}</button>

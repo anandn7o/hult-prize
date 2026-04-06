@@ -1,0 +1,31 @@
+import { NextResponse } from 'next/server'
+import { connectDB } from '@/lib/db'
+import Magazine from '@/models/Magazine'
+import { auth } from '@/lib/auth'
+
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  try {
+    await connectDB()
+    const magazines = await Magazine.find({}).sort({ date: -1 }).lean()
+    return NextResponse.json(magazines)
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to fetch magazines' }, { status: 500 })
+  }
+}
+
+export async function POST(request) {
+  try {
+    await connectDB()
+    const authorization = request.headers.get('authorization')
+    if (!await auth(authorization)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    const data = await request.json()
+    const magazine = new Magazine(data)
+    await magazine.save()
+    return NextResponse.json(magazine, { status: 201 })
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to create magazine' }, { status: 500 })
+  }
+}

@@ -47,7 +47,10 @@ export default async function BlogPostPage({ params }) {
     await connectDB()
     post = await Blog.findOne({ slug: params.slug, published: true }).lean()
     if (post) post = JSON.parse(JSON.stringify(post))
-  } catch { /* use placeholder */ }
+  } catch (error) { 
+    console.error('Blog post fetch failed:', error);
+    /* use placeholder */ 
+  }
 
   const data = post || (params.slug === 'placeholder' ? PLACEHOLDER_POST : null)
   if (!data && post === null) {

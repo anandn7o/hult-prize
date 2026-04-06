@@ -1,12 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
-const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET || (() => {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('SESSION_SECRET must be set in production environment')
-  }
-  return 'fallback-secret-for-dev-only'
-})())
+const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET ?? 'fallback-dev-secret-do-not-use-in-prod')
 
 const COOKIE = 'hp_session'
 

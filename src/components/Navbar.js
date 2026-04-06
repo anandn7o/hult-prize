@@ -9,7 +9,7 @@ const links = [
   { href: '/events', label: 'Events' },
   { href: '/team', label: 'Team' },
   { href: '/on-campus', label: 'On-Campus' },
-  { href: '/live-project', label: 'Live Project' },
+
   { href: '/stories', label: 'Stories' },
   { href: '/contact', label: 'Contact' },
 ]

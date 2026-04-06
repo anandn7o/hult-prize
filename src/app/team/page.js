@@ -17,9 +17,12 @@ const FALLBACK_CORE = [
 async function getCoreTeam() {
   try {
     await connectDB()
-const core = await CoreTeam.find({}).sort({ order: -1 }).lean()
+    const core = await CoreTeam.find({}).sort({ order: -1 }).lean()
     return JSON.parse(JSON.stringify(core))
-  } catch { return [] }
+  } catch (error) { 
+    console.error('getCoreTeam failed:', error);
+    return []; 
+  }
 }
 
 async function getWings() {
@@ -33,7 +36,10 @@ async function getWings() {
       grouped[w].push(m)
     })
     return grouped
-  } catch { return {} }
+  } catch (error) { 
+    console.error('getWings failed:', error); 
+    return {}; 
+  }
 }
 
 async function getTeam() {
@@ -41,7 +47,10 @@ async function getTeam() {
     await connectDB()
     const team = await Team.find({}).sort({ order: 1 }).lean()
     return JSON.parse(JSON.stringify(team))
-  } catch { return [] }
+  } catch (error) { 
+    console.error('getTeam failed:', error);
+    return []; 
+  }
 }
 
 export default async function TeamPage() {
@@ -110,8 +119,6 @@ export default async function TeamPage() {
         })
       )}
 
-
-
       {/* Join the team */}
       <section style={{ background: 'var(--deep)', padding: '5rem 3rem', textAlign: 'center' }}>
         <h2 className="section-title" style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)' }}>
@@ -127,7 +134,7 @@ export default async function TeamPage() {
 }
 
 function TeamCard({ member, gradientIndex, isCore }) {
-  const gradients = ['#1e0010,#2d0020', '#0d0018,#1a0028', '#001018,#001a28', '#100018,#1a0025', '#00101a,#1a1a2d']
+  const gradients = ['#1e0010,#2d0020', '#0d0018,#1a0028', '#001018,#001a28', '#0a0a1a,#1a1a2d', '#1a0a1a,#1a0025']
   const g = gradients[gradientIndex % gradients.length]
   const coreBadge = isCore ? <span style={{ position: 'absolute', top: 12, right: 12, background: 'var(--pink)', color: '#fff', fontSize: '0.6rem', padding: '0.2rem 0.5rem', borderRadius: '10px', fontWeight: 700, letterSpacing: '0.05em' }}>CORE</span> : null
 
@@ -166,5 +173,9 @@ const socialStyle = {
   fontSize: '0.85rem', color: '#888', textDecoration: 'none',
   transition: 'all 0.25s ease', fontWeight: 700,
 }
-socialStyle.hover = { background: 'var(--pink)', color: '#fff', transform: 'scale(1.1)' }
 
+const hoverSocialStyle = {
+  background: 'var(--pink)',
+  color: '#fff',
+  transform: 'scale(1.1)'
+}
